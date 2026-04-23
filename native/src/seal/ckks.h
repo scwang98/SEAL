@@ -440,9 +440,21 @@ namespace seal
             return slots_;
         }
 
+        template <
+                typename T, typename = std::enable_if_t<
+                        std::is_same<std::remove_cv_t<T>, float>::value ||
+                        std::is_same<std::remove_cv_t<T>, double>::value ||
+                        std::is_same<std::remove_cv_t<T>, std::complex<double>>::value>>
+        void encode(
+                const T *values, std::size_t values_size, double scale, Plaintext &destination,
+                MemoryPoolHandle pool = MemoryManager::GetPool()) const {
+            encode_internal(values, values_size, context_.first_parms_id(), scale, destination, std::move(pool));
+        }
+
     private:
         template <
             typename T, typename = std::enable_if_t<
+                            std::is_same<std::remove_cv_t<T>, float>::value ||
                             std::is_same<std::remove_cv_t<T>, double>::value ||
                             std::is_same<std::remove_cv_t<T>, std::complex<double>>::value>>
         void encode_internal(
